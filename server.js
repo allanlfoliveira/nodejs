@@ -186,6 +186,14 @@ app.put('/api/agendamentos/:id', function(req, res){
             });
             return;
         }
+        if(resultado.affectedRows === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+            return;
+        }
+
         res.json({
             erro: false,
             mensagem: 'Agendamento atualizado com sucesso!'
@@ -207,6 +215,14 @@ app.delete('/api/agendamentos/:id', function(req, res){
             });
             return;
         }
+        if(resultado.affectedRows === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+            return;
+        }
+
         res.json({
             erro: false,
             mensagem: 'Agendamento deletado com sucesso!'
@@ -262,6 +278,463 @@ app.get('/api/agendamentos/pesquisar/filtros', function(req, res){
         res.json(resultados);
     });
 });
+
+// listar todas as especialidades
+app.get('/api/especialidades', function(req, res){
+
+    var sql = "SELECT * FROM especialidades ORDER BY nome";
+
+    conexao.query(sql, function(erro, resultados){
+
+        if(erro){
+            console.log('Erro ao buscar especialidades');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao buscar especialidades'
+            });
+
+            return;
+        }
+
+        res.json(resultados);
+
+    });
+
+});
+
+// buscar especialidade por id
+app.get('/api/especialidades/:id', function(req, res){
+
+    var id = req.params.id;
+
+    var sql = "SELECT * FROM especialidades WHERE id = ?";
+
+    conexao.query(sql, [id], function(erro, resultados){
+
+        if(erro){
+            console.log('Erro ao buscar especialidade');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao buscar especialidade'
+            });
+
+            return;
+        }
+
+        if(resultados.length === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+
+            return;
+        }
+
+        res.json(resultados[0]);
+
+    });
+
+});
+
+// cadastrar especialidade
+app.post('/api/especialidades', function(req, res){
+
+    var nome = req.body.nome;
+
+    if(!nome){
+        res.status(400).json({
+            erro: true,
+            mensagem: 'Preencha todos os campos obrigatórios.'
+        });
+        return;
+    }
+
+    var sql = "INSERT INTO especialidades (nome) VALUES (?)";
+
+    conexao.query(sql, [nome], function(erro, resultado){
+
+        if(erro){
+            console.log('Erro ao cadastrar especialidade');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao cadastrar especialidade'
+            });
+            return;
+        }
+
+        res.status(201).json({
+            erro: false,
+            mensagem: 'Especialidade cadastrada com sucesso!',
+            id: resultado.insertId
+        });
+
+    });
+
+});
+/*
+Teste:
+
+Invoke-RestMethod `
+-Uri "http://localhost:3000/api/especialidades" `
+-Method POST `
+-ContentType "application/json" `
+-Body '{"nome":"Neurologia"}'
+*/
+
+// excluir especialidade
+app.delete('/api/especialidades/:id', function(req, res){
+
+    var id = req.params.id;
+
+    var sql = "DELETE FROM especialidades WHERE id = ?";
+
+    conexao.query(sql, [id], function(erro, resultado){
+
+        if(erro){
+            console.log('Erro ao excluir especialidade');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao excluir especialidade'
+            });
+
+            return;
+        }
+
+        if(resultado.affectedRows === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+
+            return;
+        }
+
+        res.json({
+            erro: false,
+            mensagem: 'Especialidade excluída com sucesso!'
+        });
+
+    });
+
+});
+/*
+Teste:
+
+Invoke-RestMethod `
+-Uri "http://localhost:3000/api/especialidades/1" `
+-Method DELETE
+*/
+
+// atualizar especialidade
+app.put('/api/especialidades/:id', function(req, res){
+
+    var id = req.params.id;
+    var nome = req.body.nome;
+
+    if(!nome){
+        res.status(400).json({
+            erro: true,
+            mensagem: 'Preencha todos os campos obrigatórios.'
+        });
+        return;
+    }
+
+    var sql = "UPDATE especialidades SET nome = ? WHERE id = ?";
+
+    conexao.query(sql, [nome, id], function(erro, resultado){
+
+        if(erro){
+            console.log('Erro ao atualizar especialidade');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao atualizar especialidade'
+            });
+
+            return;
+        }
+
+        if(resultado.affectedRows === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+
+            return;
+        }
+
+        res.json({
+            erro: false,
+            mensagem: 'Especialidade atualizada com sucesso!'
+        });
+
+    });
+
+});
+/*
+Teste:
+
+Invoke-RestMethod `
+-Uri "http://localhost:3000/api/especialidades/1" `
+-Method PUT `
+-ContentType "application/json" `
+-Body '{"nome":"Cardiologia Clínica"}'
+*/
+
+// listar todos os médicos
+app.get('/api/medicos', function(req, res){
+
+    var sql = "SELECT * FROM medicos ORDER BY nome";
+
+    conexao.query(sql, function(erro, resultados){
+
+        if(erro){
+            console.log('Erro ao buscar médicos');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao buscar médicos'
+            });
+
+            return;
+        }
+
+        res.json(resultados);
+
+    });
+
+});
+
+// buscar médico por id
+app.get('/api/medicos/:id', function(req, res){
+
+    var id = req.params.id;
+
+    var sql = "SELECT * FROM medicos WHERE id = ?";
+
+    conexao.query(sql, [id], function(erro, resultados){
+
+        if(erro){
+            console.log('Erro ao buscar médico');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao buscar médico'
+            });
+
+            return;
+        }
+
+        if(resultados.length === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+
+            return;
+        }
+
+        res.json(resultados[0]);
+
+    });
+
+});
+
+// cadastrar médico
+app.post('/api/medicos', function(req, res){
+
+    var nome = req.body.nome;
+    var crm = req.body.crm;
+    var especialidade_id = req.body.especialidade_id;
+    var telefone = req.body.telefone;
+    var email = req.body.email;
+    var status = req.body.status;
+
+    if(!nome || !crm || !especialidade_id || !status){
+        res.status(400).json({
+            erro: true,
+            mensagem: 'Preencha todos os campos obrigatórios.'
+        });
+        return;
+    }
+
+    var sql = "INSERT INTO medicos " +
+              "(nome, crm, especialidade_id, telefone, email, status) " +
+              "VALUES (?, ?, ?, ?, ?, ?)";
+
+    var valores = [
+        nome,
+        crm,
+        especialidade_id,
+        telefone,
+        email,
+        status
+    ];
+
+    conexao.query(sql, valores, function(erro, resultado){
+
+        if(erro){
+            console.log('Erro ao cadastrar médico');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao cadastrar médico'
+            });
+
+            return;
+        }
+
+        res.status(201).json({
+            erro: false,
+            mensagem: 'Médico cadastrado com sucesso!',
+            id: resultado.insertId
+        });
+
+    });
+
+});
+/*
+Teste:
+
+Invoke-RestMethod `
+-Uri "http://localhost:3000/api/medicos" `
+-Method POST `
+-ContentType "application/json" `
+-Body '{"nome":"Dr. Teste","crm":"CRM-MG 99999","especialidade_id":1,"telefone":"(35)99999-9999","email":"teste@teste.com","status":"Ativo"}'
+*/
+
+// atualizar médico
+app.put('/api/medicos/:id', function(req, res){
+
+    var id = req.params.id;
+
+    var nome = req.body.nome;
+    var crm = req.body.crm;
+    var especialidade_id = req.body.especialidade_id;
+    var telefone = req.body.telefone;
+    var email = req.body.email;
+    var status = req.body.status;
+
+    if(!nome || !crm || !especialidade_id || !status){
+        res.status(400).json({
+            erro: true,
+            mensagem: 'Preencha todos os campos obrigatórios.'
+        });
+        return;
+    }
+
+    var sql = "UPDATE medicos SET " +
+              "nome = ?, crm = ?, especialidade_id = ?, telefone = ?, email = ?, status = ? " +
+              "WHERE id = ?";
+
+    var valores = [
+        nome,
+        crm,
+        especialidade_id,
+        telefone,
+        email,
+        status,
+        id
+    ];
+
+    conexao.query(sql, valores, function(erro, resultado){
+
+        if(erro){
+            console.log('Erro ao atualizar médico');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao atualizar médico'
+            });
+
+            return;
+        }
+
+        if(resultado.affectedRows === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+
+            return;
+        }
+
+        res.json({
+            erro: false,
+            mensagem: 'Médico atualizado com sucesso!'
+        });
+
+    });
+
+});
+/*
+Teste:
+
+Invoke-RestMethod `
+-Uri "http://localhost:3000/api/medicos/1" `
+-Method PUT `
+-ContentType "application/json" `
+-Body '{"nome":"Dr. João Silva","crm":"CRM-MG 12345","especialidade_id":1,"telefone":"(35)99999-9999","email":"joao@clinica.com","status":"Ativo"}'
+*/
+
+// excluir médico
+app.delete('/api/medicos/:id', function(req, res){
+
+    var id = req.params.id;
+
+    var sql = "DELETE FROM medicos WHERE id = ?";
+
+    conexao.query(sql, [id], function(erro, resultado){
+
+        if(erro){
+            console.log('Erro ao excluir médico');
+            console.log(erro);
+
+            res.status(500).json({
+                erro: true,
+                mensagem: 'Erro ao excluir médico'
+            });
+
+            return;
+        }
+
+        if(resultado.affectedRows === 0){
+            res.status(404).json({
+                erro: true,
+                mensagem: 'Registro não encontrado.'
+            });
+
+            return;
+        }
+
+        res.json({
+            erro: false,
+            mensagem: 'Médico excluído com sucesso!'
+        });
+
+    });
+
+});
+/*
+Teste:
+
+Invoke-RestMethod `
+-Uri "http://localhost:3000/api/medicos/1" `
+-Method DELETE
+*/
 
 app.listen(porta, function(){
     console.log('Servidor rodando em http://localhost:' + porta);
